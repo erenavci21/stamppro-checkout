@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bedankt voor je bestelling</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .container{max-width:800px;margin:0 auto;padding:40px 20px;text-align:center}
+    .card{background:#12141a;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:24px}
+    .btn{display:inline-flex;align-items:center;gap:.5ch;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);color:#e9eef5;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="card">
+      <h1>Bedankt! 🎉</h1>
+      <p>Je betaling is gelukt. Je ontvangt zo meteen een bevestiging per e-mail.</p>
+      <p><a class="btn" href="index.html">Terug naar de shop</a></p>
+    </div>
+  </main>
+  <script>
+    localStorage.removeItem('cart_items');
+  </script>
+</body>
+</html>

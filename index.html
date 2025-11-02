@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trodat® Stempels – Reseller</title>
+  <meta name="description" content="Moderne, professionele Trodat stempels. Standaardmodellen en maatwerk, snel geleverd." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root{--card:#12141a;--muted:#9aa7b5}
+    .categories{display:grid;gap:18px;grid-template-columns:1fr}
+    @media(min-width:820px){.categories{grid-template-columns:1fr 1fr}}
+    .category-card{display:flex;flex-direction:column;gap:12px; padding:20px; border-radius:14px;
+      background:var(--card); box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.06)}
+    .category-card h3{margin:0}
+    .category-card p{margin:0;color:var(--muted)}
+    .category-card .actions{margin-top:8px}
+    .category-card .illu{height:140px;border-radius:12px;background:linear-gradient(160deg,#2a2f3d,#1a1f2b);}
+    .designer{--d-surface:#12141a}
+    .designer .panel{background:var(--d-surface);border-radius:14px;padding:16px;border:1px solid rgba(255,255,255,.1)}
+    .designer .muted{color:#9aa7b5}
+    .designer .grid{display:grid;gap:16px}
+    @media(min-width:900px){.designer .grid{grid-template-columns:420px 1fr}}
+    .designer .controls{display:grid;gap:10px}
+    .designer .controls label{display:grid;gap:6px;position:relative}
+    .designer .controls input{height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0f1117;color:#e9eef5;padding:0 10px}
+    .designer .actions{display:flex;gap:10px;margin-top:10px}
+    .designer .error{position:absolute;bottom:-16px;left:0;color:#ff5a5a;font-size:.8rem}
+    .designer .preview-wrap{display:flex;justify-content:center}
+    .designer .preview-frame{
+      width:312px; height:117px; background:#fff; color:#000; border:2px solid #000;
+      border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.5);
+      position:relative; overflow:hidden; transform:scale(1.3); transform-origin:top center;
+    }
+    .designer .preview-pad{position:absolute; inset:6px; display:flex; align-items:center; justify-content:center; background:#fff}
+    .designer .stamp-outer{width:100%; height:100%; display:flex; align-items:center; justify-content:center}
+    .designer .stamp-inner{
+      width:300px; padding:8px; transform-origin:center center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      text-align:center; color:#000; line-height:1.15;
+    }
+    .designer .stamp-inner p{margin:0}
+    .designer .stamp-inner p + p{margin-top:2px}
+    .designer .name-line{font-weight:800; font-size:18px; letter-spacing:.2px}
+    .designer .normal-line{font-weight:600; font-size:13px}
+    .designer .placeholder{opacity:.6}
+    .cart-btn{position:relative}
+    .cart-badge{position:absolute;top:-6px;right:-10px;background:#d71920;color:#fff;border-radius:999px;padding:2px 6px;font-size:.75rem;line-height:1}
+    .cart-drawer{position:fixed;top:0;right:-420px;width:360px;max-width:85vw;height:100vh;background:#0f1117;color:#e9eef5;box-shadow:-20px 0 50px rgba(0,0,0,.6);transition:right .28s ease;z-index:9999;border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column}
+    .cart-drawer.open{right:0}
+    .cart-header{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .cart-body{padding:12px;flex:1;overflow:auto}
+    .cart-item{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px;border-radius:10px;background:#12141a;border:1px solid rgba(255,255,255,.06);margin-bottom:10px}
+    .cart-item h4{margin:0;font-size:1rem}
+    .cart-item .meta{color:#9aa7b5;font-size:.85rem}
+    .cart-item .qty{display:flex;align-items:center;gap:6px}
+    .cart-footer{border-top:1px solid rgba(255,255,255,.08);padding:14px}
+    .cart-footer .row{display:flex;justify-content:space-between;margin-bottom:8px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5ch;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);text-decoration:none;color:#e9eef5}
+    .btn--primary{background:#d71920;border-color:#d71920}
+    .btn--ghost{background:transparent}
+    .btn--secondary{background:#1b2130}
+    .header{position:sticky;top:0;background:#0c0d10;border-bottom:1px solid rgba(255,255,255,.06);z-index:50}
+    .header__inner{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px 20px;max-width:1100px;margin:0 auto}
+    .nav a{margin-right:14px}
+    .container{max-width:1100px;margin:0 auto;padding:20px}
+    .section{padding:36px 0}
+    .section--alt{background:#0c0f15}
+    .grid.products{display:grid;gap:16px}
+    @media(min-width:900px){.grid.products{grid-template-columns:repeat(3, 1fr)}}
+    .card.product{background:#12141a;border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden}
+    .card__media{height:130px;background:linear-gradient(180deg,#222838,#151a26)}
+    .card__body{padding:14px}
+    .product__meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+    .price{font-weight:700}
+    .footer{border-top:1px solid rgba(255,255,255,.06)}
+    .footer__inner{max-width:1100px;margin:0 auto;padding:20px;display:flex;justify-content:space-between;align-items:center}
+    .logo{font-weight:900;text-decoration:none;color:#e9eef5}
+    .accent{color:#d71920}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <a class="logo" href="#">StampPro<span class="accent">.</span></a>
+      <nav class="nav" aria-label="Hoofdmenu">
+        <a href="#categorieen">Categorieën</a>
+        <a href="#standaard">Producten</a>
+        <a href="#designer">Designer</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div>
+        <a class="btn btn--ghost" href="#categorieen">Begin hier</a>
+        <button id="openCart" class="btn cart-btn" aria-label="Winkelmand openen">🛒
+          <span id="cartBadge" class="cart-badge" hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cart Drawer -->
+  <aside id="cartDrawer" class="cart-drawer" aria-hidden="true">
+    <div class="cart-header">
+      <strong>Winkelmand</strong>
+      <button id="closeCart" class="btn btn--ghost">Sluiten ✖</button>
+    </div>
+    <div id="cartBody" class="cart-body"></div>
+    <div class="cart-footer">
+      <div class="row"><span>Subtotaal (excl. BTW)</span><strong id="cartSubtotal">€ 0,00</strong></div>
+      <div class="row"><small class="muted">BTW & verzending worden in de checkout berekend.</small></div>
+      <div class="row" style="gap:8px">
+        <button id="checkoutBtn" class="btn btn--primary" style="flex:1">Ga naar overzicht</button>
+        <button id="clearBtn" class="btn">Leegmaken</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Hero -->
+    <section class="section">
+      <div class="container">
+        <div style="display:grid;gap:16px;grid-template-columns:1.3fr 1fr;align-items:center">
+          <div>
+            <h1>Professionele Trodat® stempels</h1>
+            <p>Start met een categorie: <strong>standaard model</strong> of <strong>eigen ontwerp</strong>.</p>
+            <div style="display:flex;gap:10px;margin:10px 0 16px">
+              <a class="btn btn--primary" href="#categorieen">Kies categorie</a>
+              <a class="btn btn--ghost" href="#designer">Direct naar Designer</a>
+            </div>
+            <ul style="list-style:none;padding:0;margin:0;display:grid;gap:6px">
+              <li>🚚 Levering 1–3 werkdagen</li>
+              <li>✅ 2 jaar garantie</li>
+              <li>🔒 Veilige betalingen</li>
+            </ul>
+          </div>
+          <div aria-hidden="true" style="height:180px;background:linear-gradient(120deg,#1b2130,#0f151f);border-radius:16px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categorieën -->
+    <section id="categorieen" class="section section--alt">
+      <div class="container">
+        <header class="section__header">
+          <h2>Kies je categorie</h2>
+          <p>Maak een keuze voordat je gaat bestellen.</p>
+        </header>
+        <div class="categories">
+          <article class="category-card">
+            <div class="illu"></div>
+            <h3>Standaard stempels</h3>
+            <p>Populaire modellen met vaste formaten. Snel en scherp geprijsd.</p>
+            <div class="actions"><a class="btn btn--secondary" href="#standaard">Bekijk modellen</a></div>
+          </article>
+          <article class="category-card">
+            <div class="illu"></div>
+            <h3>Eigen ontwerp / Designer</h3>
+            <p>Vul je gegevens in en bekijk direct de preview van je stempel.</p>
+            <div class="actions"><a class="btn btn--primary" href="#designer">Open Designer</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Producten -->
+    <section id="standaard" class="section">
+      <div class="container">
+        <header class="section__header">
+          <h2>Populaire modellen</h2>
+          <p>Best-sellers voor kantoor, winkel en thuis.</p>
+        </header>
+        <div class="grid products">
+          <article class="card product">
+            <div class="card__media" role="img" aria-label="Trodat Printy 4912"></div>
+            <div class="card__body">
+              <h3 class="product__title">Trodat Printy 4912</h3>
+              <p class="muted">Tekststempel · 47×18 mm</p>
+              <div class="product__meta">
+                <span class="price" data-price="24.95">€ 24,95</span>
+                <button class="btn btn--secondary add-to-cart" data-sku="4912" data-name="Trodat Printy 4912" data-price="24.95">In winkelmand</button>
+              </div>
+            </div>
+          </article>
+          <article class="card product">
+            <div class="card__media" role="img" aria-label="Trodat Printy 4913"></div>
+            <div class="card__body">
+              <h3 class="product__title">Trodat Printy 4913</h3>
+              <p class="muted">Tekststempel · 58×22 mm</p>
+              <div class="product__meta">
+                <span class="price" data-price="29.95">€ 29,95</span>
+                <button class="btn btn--secondary add-to-cart" data-sku="4913" data-name="Trodat Printy 4913" data-price="29.95">In winkelmand</button>
+              </div>
+            </div>
+          </article>
+          <article class="card product">
+            <div class="card__media" role="img" aria-label="Trodat Professional 5203"></div>
+            <div class="card__body">
+              <h3 class="product__title">Trodat Professional 5203</h3>
+              <p class="muted">Heavy-duty · 49×28 mm</p>
+              <div class="product__meta">
+                <span class="price" data-price="59.90">€ 59,90</span>
+                <button class="btn btn--secondary add-to-cart" data-sku="5203" data-name="Trodat Professional 5203" data-price="59.90">In winkelmand</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Designer -->
+    <section id="designer" class="section designer">
+      <div class="container">
+        <header class="section__header">
+          <h2>Stempel Designer</h2>
+          <p class="muted">Naam in hoofdletters en vet. TEL als 4-2-2-2. BTW als <code>BTW: BE 0000.000.000</code>. E-mail moet een @ bevatten.</p>
+        </header>
+
+        <div class="grid">
+          <section class="panel">
+            <h3>Stempelgegevens</h3>
+            <form id="d-form" class="controls" novalidate>
+              <label>
+                <span>Naam / Bedrijf</span>
+                <input name="naam" type="text" placeholder="Printcolic BV" />
+                <div id="d_err_naam" class="error"></div>
+              </label>
+              <label>
+                <span>Adres</span>
+                <input name="adres" type="text" placeholder="Straat 1, 1000 Brussel" />
+                <div id="d_err_adres" class="error"></div>
+              </label>
+              <label>
+                <span>Telefoon</span>
+                <input name="tel" type="text" inputmode="tel" placeholder="+32 470 12 34 56" />
+                <div id="d_err_tel" class="error"></div>
+              </label>
+              <label>
+                <span>E-mail</span>
+                <input name="mail" type="email" inputmode="email" placeholder="info@voorbeeld.be" />
+                <div id="d_err_mail" class="error"></div>
+              </label>
+              <label>
+                <span>BTW-nummer</span>
+                <input name="btw" type="text" inputmode="numeric" placeholder="0123456789" />
+                <div id="d_err_btw" class="error"></div>
+              </label>
+              <div class="actions">
+                <button id="designerToCart" type="button" class="btn btn--primary">Bestellen (Designer)</button>
+                <button id="designerReset" type="button" class="btn">Reset</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h3>Preview</h3>
+            <div class="preview-wrap">
+              <div class="preview-frame">
+                <div class="preview-pad">
+                  <div class="stamp-outer">
+                    <div id="d_stampInner" class="stamp-inner">
+                      <div id="d_lines">
+                        <p class="normal-line placeholder">— Typ links je gegevens om de preview te zien —</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ + Contact identiek aan eerder ... -->
+    <section id="faq" class="section section--alt">
+      <div class="container">
+        <header class="section__header"><h2>Veelgestelde vragen</h2></header>
+        <details class="faq"><summary>Welke inktkleuren zijn er?</summary>
+          <p>Standaard: zwart, blauw, rood, groen. Extra kleuren op aanvraag.</p>
+        </details>
+        <details class="faq"><summary>Hoelang is de levertijd?</summary>
+          <p>1–3 werkdagen voor standaardmodellen; maatwerk 2–5 werkdagen.</p>
+        </details>
+        <details class="faq"><summary>Bieden jullie proefdruk?</summary>
+          <p>Ja, bij maatwerk sturen we eerst een digitale proefdruk ter goedkeuring.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container" style="display:grid;gap:16px;grid-template-columns:1.2fr 1fr">
+        <div>
+          <h2>Contact</h2>
+          <p class="muted">Mail ons en we antwoorden binnen 24 uur.</p>
+          <ul style="list-style:none;padding:0;margin:0;display:grid;gap:6px">
+            <li>📧 info@voorbeeld.nl</li>
+            <li>📍 Antwerpen, België</li>
+            <li>🕒 Ma–Vr: 09:00–17:30</li>
+          </ul>
+        </div>
+        <div class="card note" style="background:#12141a;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px">
+          <h3>Opmerking</h3>
+          <p>We zijn een onafhankelijke reseller van Trodat®. Alle merknamen en logo’s zijn eigendom van hun respectieve houders.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <p class="muted" style="font-size:.85rem">© <span id="year"></span> StampPro — Onafhankelijke reseller van Trodat®.</p>
+      <nav class="footer__nav">
+        <a href="#">Privacy</a>
+        <a href="#">Algemene voorwaarden</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const currency = (v)=> '€ ' + (Number(v||0)).toFixed(2).replace('.',',');
+
+    const Cart = (() => {
+      let items = [];
+      const badge = document.getElementById('cartBadge');
+      const body  = document.getElementById('cartBody');
+      const subtotalEl = document.getElementById('cartSubtotal');
+      function save(){ localStorage.setItem('cart_items', JSON.stringify(items)); }
+      function load(){ try{ items = JSON.parse(localStorage.getItem('cart_items')||'[]')||[]; }catch{ items=[]; } render(); }
+      function count(){ return items.reduce((n,i)=>n+i.qty,0); }
+      function subtotal(){ return items.reduce((s,i)=>s + i.price * i.qty, 0); }
+      function render(){
+        const c = count(); badge.hidden = c<=0; badge.textContent=c||0;
+        body.innerHTML = items.length ? '' : '<p class="muted">Je winkelmand is leeg.</p>';
+        items.forEach((it,idx)=>{
+          const div = document.createElement('div');
+          div.className='cart-item';
+          div.innerHTML = `
+            <div>
+              <h4>${escapeHtml(it.name)}</h4>
+              ${it.meta ? `<div class="meta">${escapeHtml(it.meta)}</div>`:''}
+            </div>
+            <div class="qty">
+              <button data-act="dec" data-i="${idx}" class="btn" title="Minder">–</button>
+              <strong>${it.qty}</strong>
+              <button data-act="inc" data-i="${idx}" class="btn" title="Meer">+</button>
+              <button data-act="del" data-i="${idx}" class="btn btn--ghost" title="Verwijderen">✖</button>
+              <div style="width:70px;text-align:right"><strong>${currency(it.price*it.qty)}</strong></div>
+            </div>`;
+          body.appendChild(div);
+        });
+        subtotalEl.textContent = currency(subtotal());
+        save();
+      }
+      body.addEventListener('click', (e)=>{
+        const b = e.target.closest('button'); if(!b) return;
+        const act = b.getAttribute('data-act'), i = Number(b.getAttribute('data-i'));
+        if(act==='inc') { items[i].qty++; render(); }
+        if(act==='dec') { items[i].qty--; if(items[i].qty<=0) items.splice(i,1); render(); }
+        if(act==='del') { items.splice(i,1); render(); }
+      });
+      function add({id,name,price,qty=1,meta}){ price=Number(price); const ex=items.find(i=>i.id===id && i.meta===meta); if(ex) ex.qty+=qty; else items.push({id,name,price,qty,meta}); render(); }
+      function clear(){ items=[]; render(); }
+      function get(){ return [...items]; }
+      return {add,clear,get,load};
+    })();
+
+    const drawer = document.getElementById('cartDrawer');
+    document.getElementById('openCart').addEventListener('click', ()=> drawer.classList.add('open'));
+    document.getElementById('closeCart').addEventListener('click', ()=> drawer.classList.remove('open'));
+    document.getElementById('clearBtn').addEventListener('click', ()=> Cart.clear());
+    document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+      const items = Cart.get(); if(!items.length){ alert('Je winkelmand is leeg.'); return; }
+      window.location.href = 'order.html';
+    });
+
+    function escapeHtml(s=''){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+    function formatTel(raw){ const d=String(raw||'').replace(/[^0-9]/g,''); if(!d) return {text:null,error:null}; if(d.length<10) return {text:null,error:'Minimaal 10 cijfers (4-2-2-2).'}; const core=d.slice(-10); return {text:'TEL: '+core.slice(0,4)+' '+core.slice(4,6)+' '+core.slice(6,8)+' '+core.slice(8,10),error:null}; }
+    function validateMail(raw){ const s=String(raw||'').trim(); if(!s) return {text:null,error:null}; if(s.includes('@')) return {text:s,error:null}; return {text:null,error:'E-mail moet een @ bevatten.'}; }
+    function formatBtw(raw){ const digits=String(raw||'').replace(/[^0-9]/g,''); if(!digits) return {text:null,error:null}; if(digits.length!==10) return {text:null,error:'BTW moet 10 cijfers hebben.'}; return {text:'BTW: BE '+digits.slice(0,4)+'.'+digits.slice(4,7)+'.'+digits.slice(7,10),error:null}; }
+
+    (function(){
+      const root = document.getElementById('designer'); if(!root) return;
+      const $ = (s)=>root.querySelector(s);
+      const form = $('#d-form'); const linesEl = $('#d_lines'); const stampInner = $('#d_stampInner');
+      const btnAdd = document.getElementById('designerToCart'); const btnReset = document.getElementById('designerReset');
+      const err = { naam: $('#d_err_naam'), adres: $('#d_err_adres'), tel: $('#d_err_tel'), mail: $('#d_err_mail'), btw: $('#d_err_btw') };
+      function clearErrors(){ Object.values(err).forEach(e=> e.textContent=''); }
+      let rafId=0; function fitToBox(){ cancelAnimationFrame(rafId); stampInner.style.transform='scale(1)';
+        const pad=stampInner.parentElement, aw=pad?pad.clientWidth:0, ah=pad?pad.clientHeight:0, cw=stampInner.scrollWidth||0, ch=stampInner.scrollHeight||0;
+        let s=Math.min(aw&&cw?(aw/cw):1, ah&&ch?(ah/ch):1, 1); if(!isFinite(s)||s<=0) s=1; stampInner.style.transform=`scale(${s})`; if(!aw||!ah||!cw||!ch){ rafId=requestAnimationFrame(fitToBox); } }
+      function build(){
+        clearErrors(); const data=Object.fromEntries(new FormData(form)); const out=[];
+        if(data.naam?.trim()) out.push(`<p class="name-line">${escapeHtml(data.naam.trim().toUpperCase())}</p>`);
+        if(data.adres?.trim()) out.push(`<p class="normal-line">${escapeHtml(data.adres.trim())}</p>`);
+        if(data.tel?.trim()){ const t=formatTel(data.tel); if(t.text) out.push(`<p class="normal-line">${escapeHtml(t.text)}</p>`); else if(t.error) err.tel.textContent=t.error; }
+        if(data.mail?.trim()){ const m=validateMail(data.mail); if(m.text) out.push(`<p class="normal-line">${escapeHtml(m.text)}</p>`); else if(m.error) err.mail.textContent=m.error; }
+        if(data.btw?.trim()){ const b=formatBtw(data.btw); if(b.text) out.push(`<p class="normal-line">${escapeHtml(b.text)}</p>`); else if(b.error) err.btw.textContent=b.error; }
+        linesEl.innerHTML = out.length? out.join('') : `<p class="normal-line placeholder">— Typ links je gegevens om de preview te zien —</p>`;
+        fitToBox();
+      }
+      btnReset.addEventListener('click', ()=>{ form.reset(); build(); });
+      btnAdd.addEventListener('click', ()=>{
+        const html = linesEl.innerHTML.trim(); const tmp=document.createElement('div'); tmp.innerHTML=html;
+        const lines=[...tmp.querySelectorAll('p')].map(p=>p.textContent.trim()).filter(Boolean);
+        if(!lines.length){ alert('Vul minstens één regel in (bv. Naam) voordat je bestelt.'); return; }
+        const meta = lines.join(' | ').slice(0, 90) + (lines.join(' | ').length>90 ? '…' : '');
+        Cart.add({ id:'DESIGNER-CUSTOM', name:'Maatwerk stempel (Designer)', price:34.95, qty:1, meta });
+        document.getElementById('cartDrawer').classList.add('open');
+      });
+      form.addEventListener('input', build);
+      window.addEventListener('resize', fitToBox);
+      window.addEventListener('load', ()=>{ build(); setTimeout(fitToBox,50); setTimeout(fitToBox,200); });
+      setTimeout(()=>build(),80);
+    })();
+
+    document.querySelectorAll('.add-to-cart').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id=btn.dataset.sku, name=btn.dataset.name, price=Number(btn.dataset.price||0);
+        Cart.add({id,name,price,qty:1});
+        document.getElementById('cartDrawer').classList.add('open');
+      });
+    });
+
+    Cart.load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bestelling – Overzicht</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .container{max-width:1100px;margin:0 auto;padding:20px}
+    .section{padding:28px 0}
+    .card{background:#12141a;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px}
+    .muted{color:#9aa7b5}
+    .btn{display:inline-flex;align-items:center;gap:.5ch;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);color:#e9eef5;text-decoration:none}
+    .btn--primary{background:#d71920;border-color:#d71920}
+    .btn--ghost{background:transparent}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+    tfoot td{border-bottom:none}
+    .qty button{margin:0 4px}
+    .right{text-align:right}
+    form.grid{display:grid;gap:10px}
+    @media(min-width:720px){form.grid{grid-template-columns:1fr 1fr}}
+    form.grid label{display:grid;gap:6px}
+    form.grid input, form.grid select{height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0f1117;color:#e9eef5;padding:0 10px}
+    .summary{display:grid;gap:8px}
+    .summary .row{display:flex;justify-content:space-between}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0">
+      <a class="logo" href="index.html">StampPro<span class="accent">.</span></a>
+      <nav class="nav"><a href="index.html#standaard">Verder shoppen</a></nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="display:grid;gap:18px;grid-template-columns:1.4fr 1fr">
+      <!-- Overzicht -->
+      <section class="card">
+        <h2 style="margin:0 0 10px">Bestellingsoverzicht</h2>
+        <p id="emptyMsg" class="muted" hidden>Je winkelmand is leeg.</p>
+        <div id="tableWrap">
+          <table>
+            <thead><tr><th>Product</th><th class="right">Prijs (excl.)</th><th class="right">Aantal</th><th class="right">Totaal (excl.)</th></tr></thead>
+            <tbody id="orderRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Gegevens + Betalen -->
+      <aside class="card">
+        <h3 style="margin-top:0">Gegevens & Bezorgen</h3>
+        <form id="custForm" class="grid" novalidate>
+          <label><span>Naam</span><input name="name" required placeholder="Jouw naam" /></label>
+          <label><span>E-mail</span><input name="email" type="email" required placeholder="jij@voorbeeld.be" /></label>
+          <label><span>Straat + nr</span><input name="addr1" required placeholder="Straat 1" /></label>
+          <label><span>Postcode</span><input name="zip" required placeholder="1000" /></label>
+          <label><span>Stad</span><input name="city" required placeholder="Brussel" /></label>
+          <label>
+            <span>Land</span>
+            <select name="country" required>
+              <option value="BE" selected>België</option>
+              <option value="NL">Nederland</option>
+              <option value="FR">Frankrijk</option>
+              <option value="DE">Duitsland</option>
+            </select>
+          </label>
+          <label style="grid-column:1/-1">
+            <span>Verzending</span>
+            <select name="shipping" id="shipping">
+              <option value="pickup">Afhalen (gratis)</option>
+              <option value="standard" selected>Standaard verzenden (BE) – €5,95</option>
+            </select>
+          </label>
+        </form>
+
+        <div class="summary" style="margin-top:8px">
+          <div class="row"><span>Subtotaal (excl. BTW)</span><strong id="sumSub">€ 0,00</strong></div>
+          <div class="row"><span>Verzending</span><strong id="sumShip">€ 0,00</strong></div>
+          <div class="row"><span>BTW 21%</span><strong id="sumVat">€ 0,00</strong></div>
+          <div class="row"><span>Totaal (incl.)</span><strong id="sumTotal">€ 0,00</strong></div>
+        </div>
+
+        <button id="payStripe" class="btn btn--primary" style="width:100%;margin-top:10px">Afrekenen met Stripe</button>
+        <button id="clear" class="btn btn--ghost" style="width:100%;margin-top:8px">Mand leegmaken</button>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const currency = (v)=> '€ ' + (Number(v||0)).toFixed(2).replace('.',',');
+    const VAT_RATE = 0.21;
+    const SHIPPING_RATES = { pickup: 0, standard: 5.95 };
+
+    function loadCart(){ try{ return JSON.parse(localStorage.getItem('cart_items')||'[]')||[]; }catch{ return []; } }
+    function saveCart(items){ localStorage.setItem('cart_items', JSON.stringify(items)); }
+    function escapeHtml(s=''){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+
+    const rowsEl = document.getElementById('orderRows');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const tableWrap = document.getElementById('tableWrap');
+    const shippingSel = document.getElementById('shipping');
+    const sumSub = document.getElementById('sumSub');
+    const sumShip = document.getElementById('sumShip');
+    const sumVat = document.getElementById('sumVat');
+    const sumTotal = document.getElementById('sumTotal');
+
+    let items = loadCart();
+    function totals(){
+      const sub = items.reduce((s,i)=> s + Number(i.price)*Number(i.qty), 0);
+      const ship = SHIPPING_RATES[shippingSel.value] || 0;
+      const vat = (sub + ship) * VAT_RATE;
+      const total = sub + ship + vat;
+      return {sub, ship, vat, total};
+    }
+
+    function render(){
+      if(!items.length){ emptyMsg.hidden=false; tableWrap.style.display='none'; }
+      else{ emptyMsg.hidden=true; tableWrap.style.display=''; }
+      rowsEl.innerHTML = '';
+      items.forEach((it,idx)=>{
+        const line = it.price * it.qty;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(it.name)}</strong>${it.meta?`<div class="muted">${escapeHtml(it.meta)}</div>`:''}</td>
+          <td class="right">${currency(it.price)}</td>
+          <td class="right qty">
+            <button data-i="${idx}" data-d="-1">–</button>
+            <strong>${it.qty}</strong>
+            <button data-i="${idx}" data-d="1">+</button>
+            <button data-i="${idx}" data-d="del">✖</button>
+          </td>
+          <td class="right">${currency(line)}</td>`;
+        rowsEl.appendChild(tr);
+      });
+      const t = totals();
+      sumSub.textContent = currency(t.sub);
+      sumShip.textContent = currency(t.ship);
+      sumVat.textContent = currency(t.vat);
+      sumTotal.textContent = currency(t.total);
+      saveCart(items);
+    }
+
+    rowsEl.addEventListener('click', (e)=>{
+      const b = e.target.closest('button'); if(!b) return;
+      const i = Number(b.dataset.i); const d = b.dataset.d;
+      if(d==='del'){ items.splice(i,1); } else { items[i].qty += Number(d); if(items[i].qty<=0) items.splice(i,1); }
+      render();
+    });
+
+    shippingSel.addEventListener('change', render);
+
+    document.getElementById('clear').addEventListener('click', ()=>{ items = []; render(); });
+
+    document.getElementById('payStripe').addEventListener('click', async ()=>{
+      if(!items.length){ alert('Winkelmand is leeg.'); return; }
+      const f = document.getElementById('custForm');
+      const data = Object.fromEntries(new FormData(f));
+      if(!data.name || !data.email || !data.addr1 || !data.zip || !data.city || !data.country){
+        alert('Vul alle klantgegevens in.'); return;
+      }
+      const payload = {
+        items: items.map(i=>({ id:i.id, qty:Number(i.qty), meta: i.meta||'' })), // prijs komt van server catalogus!
+        customer: {
+          name: data.name, email: data.email,
+          address: { line1: data.addr1, postal_code: data.zip, city: data.city, country: data.country }
+        },
+        shipping_method: data.shipping // 'pickup' of 'standard'
+      };
+      try{
+        const res = await fetch('/api/create-checkout-session', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        });
+        if(!res.ok){ throw new Error('Serverfout bij aanmaken checkout.'); }
+        const out = await res.json();
+        if(out.url){ window.location.href = out.url; } else { throw new Error('Geen URL ontvangen.'); }
+      }catch(err){
+        console.error(err); alert('Kon geen Stripe-sessie starten. Controleer server.');
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
